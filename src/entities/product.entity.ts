@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToMany } from 'typeorm';
-import { Order } from './order.entity';
+import { Order } from '../entities/order.entity';
 
 @Entity()
 export class Product {
