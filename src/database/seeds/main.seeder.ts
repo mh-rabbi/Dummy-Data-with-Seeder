@@ -36,8 +36,8 @@ export default class MainSeeder implements Seeder {
 
         for (let i = 0; i < COUNT; i += 2000) {
             const productBatch = await Promise.all(
-                Array.from({ length: 2000 }).map(() =>
-                    factoryManager.get(Product).make({
+                Array.from({ length: 2000 }).map(() => // this block actually creats the empty list with 2k slots
+                    factoryManager.get(Product).make({// create data but not save now in databse
                         category: faker.helpers.arrayElement(categories),
                         brand: faker.helpers.arrayElement(brands),
                         collection: faker.helpers.arrayElement(collections)
@@ -61,7 +61,10 @@ export default class MainSeeder implements Seeder {
         const faqRepo = dataSource.getRepository(GenericNameFAQ);
         const adviceRepo = dataSource.getRepository(GenericNameSafetyAdvice);
 
-        for (let i = 0; i < genericNames.length; i += 2000) {
+        // Instead of picking a random category, this code is more specific. It says: "For every GenericName in this chunk, create one FAQ and link it specifically to THIS generic name." This ensures that every medicine gets exactly one FAQ.
+
+        for (let i = 0; i < genericNames.length; i += 2000) { //By using Batches of 2000, i get the best balance of speed and memory safety.
+
             const chunk = genericNames.slice(i, i + 2000);
 
             const faqBatch = await Promise.all(
