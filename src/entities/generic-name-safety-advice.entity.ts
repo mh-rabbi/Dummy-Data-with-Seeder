@@ -1,17 +1,21 @@
 import {
     Column,
     Entity,
-    Index,
+    OneToOne,
+    JoinColumn,
 } from 'typeorm';
+import { GenericName } from './generic-name.entity';
 import { CustomBaseEntity } from './default-entities/custom-base.entity';
 
 @Entity()
 export class GenericNameSafetyAdvice extends CustomBaseEntity {
-    @Index()
+    @OneToOne(() => GenericName, (genericName) => genericName.safetyAdvice)
+    @JoinColumn({ name: 'genericNameId' })
+    genericName: GenericName;
+
     @Column()
     genericNameId: number;
 
-    @Index()
     @Column()
     safetyAdviceId: number;
 

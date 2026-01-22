@@ -1,8 +1,12 @@
 import {
     Column,
     Entity,
+    OneToMany,
+    OneToOne,
 } from 'typeorm';
 import { CustomBaseEntity } from './default-entities/custom-base.entity';
+import { GenericNameFAQ } from './generic-name-faq.entity';
+import { GenericNameSafetyAdvice } from './generic-name-safety-advice.entity';
 
 @Entity()
 export class GenericName extends CustomBaseEntity {
@@ -41,4 +45,10 @@ export class GenericName extends CustomBaseEntity {
 
     @Column({ type: 'varchar', length: 250, nullable: true })
     updaterName: string;
+
+    @OneToMany(() => GenericNameFAQ, (faq) => faq.genericName)
+    faqs: GenericNameFAQ[];
+
+    @OneToOne(() => GenericNameSafetyAdvice, (advice) => advice.genericName)
+    safetyAdvice: GenericNameSafetyAdvice;
 }
