@@ -1,30 +1,44 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToOne, JoinColumn } from 'typeorm';
-import { GenericName } from './generic-name.entity';
+import {
+    Column,
+    Entity,
+    Index,
+} from 'typeorm';
+import { CustomBaseEntity } from './default-entities/custom-base.entity';
 
 @Entity()
-export class GenericNameSafetyAdvice {
-    @PrimaryGeneratedColumn()
-    id: number;
+export class GenericNameSafetyAdvice extends CustomBaseEntity {
+    @Index()
+    @Column()
+    genericNameId: number;
 
-    @Column({ type: 'text' })
-    contraindications: string;
+    @Index()
+    @Column()
+    safetyAdviceId: number;
 
-    @Column({ type: 'text' })
-    warnings: string;
+    @Column({ type: 'text', nullable: true })
+    description: string;
 
-    @Column({ type: 'text' })
-    sideEffects: string;
+    @Column({ nullable: true })
+    imagePath: string;
 
-    @Column({ type: 'text' })
-    interactions: string;
+    @Column({ nullable: true })
+    imageUrl: string;
 
-    @Column({ type: 'text' })
-    pregnancyGuidance: string;
+    @Column({ default: true })
+    isActive: boolean;
 
-    @Column({ type: 'text' })
-    overdoseInfo: string;
+    @Column({ nullable: true })
+    createdBy: number;
 
-    @OneToOne(() => GenericName, (genericName) => genericName.safetyAdvice)
-    @JoinColumn()
-    genericName: GenericName;
+    @Column({ nullable: true })
+    updatedBy: number;
+
+    @Column({ nullable: true })
+    deletedBy: number;
+
+    @Column({ type: 'varchar', length: 250, nullable: true })
+    creatorName: string;
+
+    @Column({ type: 'varchar', length: 250, nullable: true })
+    updaterName: string;
 }

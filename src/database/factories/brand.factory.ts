@@ -3,11 +3,12 @@ import { Brand } from '../../entities/brand.entity';
 
 export default setSeederFactory(Brand, (faker) => {
     const brand = new Brand();
-    brand.name = faker.company.name() + ' ' + faker.commerce.productName();
-    brand.dosageForm = faker.helpers.arrayElement(['Tablet', 'Capsule', 'Syrup', 'Injection']);
-    brand.strength = faker.helpers.arrayElement(['500mg', '250mg', '100mg']);
-    brand.price = parseFloat(faker.commerce.price());
-    brand.availability = faker.helpers.arrayElement(['In Stock', 'Out of Stock']);
-    brand.prescriptionRequired = faker.datatype.boolean();
+    brand.name = faker.company.name();
+    brand.slug = faker.helpers.slugify(brand.name).toLowerCase() + '-' + faker.string.uuid();
+    brand.imageUrl = faker.image.url();
+    brand.isActive = true;
+    brand.isFeatured = faker.datatype.boolean();
+    brand.sequenceNo = faker.number.int({ min: 1, max: 100 });
+    brand.creatorName = 'System Seeder';
     return brand;
 });

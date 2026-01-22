@@ -1,22 +1,19 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, ManyToMany, JoinTable } from 'typeorm';
+import {
+    Entity,
+    Column,
+    ManyToOne,
+} from 'typeorm';
 import { Customer } from './customer.entity';
-import { Product } from './product.entity';
+import { CustomBaseEntity } from './default-entities/custom-base.entity';
 
 @Entity()
-export class Order {
-    @PrimaryGeneratedColumn()
-    id: number;
+export class Order extends CustomBaseEntity {
+    @Column()
+    orderNumber: string;
 
-    @Column({ type: 'timestamp' })
-    orderTime: Date;
-
-    @Column({ type: 'date' })
-    orderDate: Date;
+    @Column({ type: 'decimal', precision: 10, scale: 2 })
+    totalAmount: number;
 
     @ManyToOne(() => Customer, (customer) => customer.orders)
     customer: Customer;
-
-    @ManyToMany(() => Product, (product) => product.orders)
-    @JoinTable()
-    products: Product[];
 }

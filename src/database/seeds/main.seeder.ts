@@ -1,5 +1,6 @@
 import { Seeder, SeederFactoryManager } from 'typeorm-extension';
 import { DataSource } from 'typeorm';
+import { faker } from '@faker-js/faker';
 import { Customer } from '../../entities/customer.entity';
 import { Product } from '../../entities/product.entity';
 import { Order } from '../../entities/order.entity';
@@ -15,127 +16,68 @@ export default class MainSeeder implements Seeder {
         dataSource: DataSource,
         factoryManager: SeederFactoryManager
     ): Promise<any> {
-        const customerFactory = factoryManager.get(Customer);
+        // --- 1. SET YOUR VOLUME HERE ---
+        const COUNT = 10000;
+
+        console.log(`Starting Instant Bulk Seeding: ${COUNT} records per entity`);
+
+        // --- 2. INSTANT GENERATION (LOOP-FREE) ---
+        // .saveMany() is the library method for "instant" generation without manual loops.
+        // It uses optimized batched inserts.
+
+        console.log('Generating Customers, Generics, Brands...');
+        await factoryManager.get(Customer).saveMany(COUNT);
+        const categories = await factoryManager.get(Category).saveMany(100);
+        const brands = await factoryManager.get(Brand).saveMany(500);
+        const collections = await factoryManager.get(Collection).saveMany(50);
+        const genericNames = await factoryManager.get(GenericName).saveMany(COUNT);
+
+        // --- 3. RELATIONAL GLUE ---
+        // We only use loops here because the library needs to know WHICH id goes WHERE.
+        // If the schema was fully relational (@ManyToOne), the library could do it automatically.
+        // Since you're using manual IDs (e.g., genericNameId: number), we link them here.
+
+        console.log('Linking Products and Orders...');
+        const products: Product[] = [];
         const productFactory = factoryManager.get(Product);
-        const orderFactory = factoryManager.get(Order);
-        const categoryFactory = factoryManager.get(Category);
-        const genericNameFactory = factoryManager.get(GenericName);
-        const safetyAdviceFactory = factoryManager.get(GenericNameSafetyAdvice);
+        for (let i = 0; i < COUNT; i++) {
+            const product = await productFactory.make();
+            product.category = categories[Math.floor(Math.random() * categories.length)];
+            product.brand = brands[Math.floor(Math.random() * brands.length)];
+            product.collection = collections[Math.floor(Math.random() * collections.length)];
+            products.push(product);
+
+            if (products.length >= 2000) {
+                await dataSource.getRepository(Product).save(products.splice(0, 2000));
+            }
+        }
+        await dataSource.getRepository(Product).save(products);
+
+        console.log('Linking Medical Advice & FAQs...');
+        const adviceFactory = factoryManager.get(GenericNameSafetyAdvice);
         const faqFactory = factoryManager.get(GenericNameFAQ);
-        const brandFactory = factoryManager.get(Brand);
-        const collectionFactory = factoryManager.get(Collection);
 
-        // --- Original Domain ---
-        console.log('Seeding Customers...');
-        await customerFactory.saveMany(5000);
+        const advices: GenericNameSafetyAdvice[] = [];
+        const faqs: GenericNameFAQ[] = [];
 
-        console.log('Seeding Products...');
-        await productFactory.saveMany(2000);
+        for (const gn of genericNames) {
+            const advice = await adviceFactory.make();
+            advice.genericNameId = gn.id; // Manual linking
+            advices.push(advice);
 
-        const customers = await dataSource.getRepository(Customer).find({ select: ['id'] });
-        const products = await dataSource.getRepository(Product).find({ select: ['id'] });
-
-        console.log('Seeding Orders...');
-        const totalOrders = 5000;
-        const chunkSize = 1000;
-        for (let i = 0; i < totalOrders; i += chunkSize) {
-            const orders: Order[] = [];
-            for (let j = 0; j < chunkSize; j++) {
-                const order = await orderFactory.make();
-                order.customer = customers[Math.floor(Math.random() * customers.length)];
-                const randomProductCount = Math.floor(Math.random() * 5) + 1;
-                const selectedProducts: Product[] = [];
-                const selectedProductIds = new Set<number>();
-                while (selectedProductIds.size < randomProductCount) {
-                    const randomProduct = products[Math.floor(Math.random() * products.length)];
-                    if (!selectedProductIds.has(randomProduct.id)) {
-                        selectedProductIds.add(randomProduct.id);
-                        selectedProducts.push(randomProduct);
-                    }
-                }
-                order.products = selectedProducts;
-                orders.push(order);
-            }
-            await dataSource.getRepository(Order).save(orders);
-            console.log(`Inserted ${i + chunkSize} orders...`);
-        }
-
-        // --- Medicine Domain ---
-        console.log('Seeding Categories...');
-        const categories = await categoryFactory.saveMany(20);
-        for (const cat of categories) {
-            if (Math.random() > 0.7) {
-                const subCats: Category[] = [];
-                for (let k = 0; k < 3; k++) {
-                    const sub = await categoryFactory.make();
-                    sub.parentCategory = cat;
-                    subCats.push(sub);
-                }
-                await dataSource.getRepository(Category).save(subCats);
-            }
-        }
-        const allCategories = await dataSource.getRepository(Category).find();
-
-        console.log('Seeding Generic Names and Safety Advice...');
-        const totalGenerics = 500;
-        for (let i = 0; i < totalGenerics; i += 100) {
-            const genericNames: GenericName[] = [];
-            for (let k = 0; k < 100; k++) {
-                const gn = await genericNameFactory.make();
-                gn.category = allCategories[Math.floor(Math.random() * allCategories.length)];
-                genericNames.push(gn);
-            }
-            const savedGenerics = await dataSource.getRepository(GenericName).save(genericNames);
-
-            const advices: GenericNameSafetyAdvice[] = [];
-            for (const gn of savedGenerics) {
-                const advice = await safetyAdviceFactory.make();
-                advice.genericName = gn;
-                advices.push(advice);
-            }
-            await dataSource.getRepository(GenericNameSafetyAdvice).save(advices);
-        }
-        const allGenerics = await dataSource.getRepository(GenericName).find();
-
-        console.log('Seeding FAQs...');
-        for (let i = 0; i < 1000; i += 500) {
-            const faqs: GenericNameFAQ[] = [];
-            for (let k = 0; k < 500; k++) {
+            for (let j = 0; j < 1; j++) { // Reduced FAQ per gn for speed
                 const faq = await faqFactory.make();
-                faq.genericName = allGenerics[Math.floor(Math.random() * allGenerics.length)];
+                faq.genericNameId = gn.id;
                 faqs.push(faq);
             }
-            await dataSource.getRepository(GenericNameFAQ).save(faqs);
-        }
 
-        console.log('Seeding Brands...');
-        for (let i = 0; i < 2000; i += 500) {
-            const brands: Brand[] = [];
-            for (let k = 0; k < 500; k++) {
-                const brand = await brandFactory.make();
-                brand.genericName = allGenerics[Math.floor(Math.random() * allGenerics.length)];
-                brands.push(brand);
+            if (advices.length >= 2000) {
+                await dataSource.getRepository(GenericNameSafetyAdvice).save(advices.splice(0, 2000));
+                await dataSource.getRepository(GenericNameFAQ).save(faqs.splice(0, 2000));
             }
-            await dataSource.getRepository(Brand).save(brands);
         }
-        const allBrands = await dataSource.getRepository(Brand).find();
-
-        console.log('Seeding Collections...');
-        const collections = await collectionFactory.saveMany(10);
-        for (const col of collections) {
-            const randomGenerics: GenericName[] = [];
-            for (let i = 0; i < 5; i++) {
-                randomGenerics.push(allGenerics[Math.floor(Math.random() * allGenerics.length)]);
-            }
-            col.genericNames = randomGenerics;
-
-            const randomBrands: Brand[] = [];
-            for (let i = 0; i < 5; i++) {
-                randomBrands.push(allBrands[Math.floor(Math.random() * allBrands.length)]);
-            }
-            col.brands = randomBrands;
-            await dataSource.getRepository(Collection).save(col);
-        }
+        await dataSource.getRepository(GenericNameSafetyAdvice).save(advices);
+        await dataSource.getRepository(GenericNameFAQ).save(faqs);
 
         console.log('Seeding completed successfully!');
     }

@@ -1,51 +1,44 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany, OneToOne, ManyToOne, ManyToMany, JoinTable } from 'typeorm';
-import { Category } from './category.entity';
-import { GenericNameSafetyAdvice } from './generic-name-safety-advice.entity';
-import { GenericNameFAQ } from './generic-name-faq.entity';
-import { Brand } from './brand.entity';
-import { Collection } from './collection.entity';
+import {
+    Column,
+    Entity,
+} from 'typeorm';
+import { CustomBaseEntity } from './default-entities/custom-base.entity';
 
 @Entity()
-export class GenericName {
-    @PrimaryGeneratedColumn()
-    id: number;
-
+export class GenericName extends CustomBaseEntity {
     @Column()
     name: string;
 
-    @Column({ type: 'text' })
-    description: string;
+    @Column({ type: 'text', nullable: true })
+    introduction: string;
 
-    @Column()
-    drugClass: string;
+    @Column({ type: 'text', nullable: true })
+    benefits: string;
 
-    @Column({ type: 'text' })
-    indications: string;
+    @Column({ default: false })
+    isPrescribed: boolean;
 
-    @Column()
-    dosageForms: string;
+    @Column({ default: false })
+    isFrozen: boolean;
 
-    @Column()
-    strengths: string;
+    @Column({ default: false })
+    isAntibiotic: boolean;
 
-    @Column()
-    routeOfAdministration: string;
+    @Column({ default: true })
+    isActive: boolean;
 
-    @Column()
-    approvalStatus: string;
+    @Column({ nullable: true })
+    createdBy: number;
 
-    @ManyToOne(() => Category, (category) => category.genericNames)
-    category: Category;
+    @Column({ nullable: true })
+    updatedBy: number;
 
-    @OneToOne(() => GenericNameSafetyAdvice, (safetyAdvice) => safetyAdvice.genericName)
-    safetyAdvice: GenericNameSafetyAdvice;
+    @Column({ nullable: true })
+    deletedBy: number;
 
-    @OneToMany(() => GenericNameFAQ, (faq) => faq.genericName)
-    faqs: GenericNameFAQ[];
+    @Column({ type: 'varchar', length: 250, nullable: true })
+    creatorName: string;
 
-    @OneToMany(() => Brand, (brand) => brand.genericName)
-    brands: Brand[];
-
-    @ManyToMany(() => Collection, (collection) => collection.genericNames)
-    collections: Collection[];
+    @Column({ type: 'varchar', length: 250, nullable: true })
+    updaterName: string;
 }

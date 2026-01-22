@@ -1,20 +1,27 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToMany } from 'typeorm';
-import { Order } from '../entities/order.entity';
+import {
+    Entity,
+    Column,
+    ManyToOne,
+} from 'typeorm';
+import { Category } from './category.entity';
+import { Brand } from './brand.entity';
+import { Collection } from './collection.entity';
+import { CustomBaseEntity } from './default-entities/custom-base.entity';
 
 @Entity()
-export class Product {
-    @PrimaryGeneratedColumn()
-    id: number;
-
+export class Product extends CustomBaseEntity {
     @Column()
-    productName: string;
+    name: string;
 
-    @Column()
-    productQuantity: number;
-
-    @Column('decimal')
+    @Column({ type: 'decimal', precision: 10, scale: 2 })
     price: number;
 
-    @ManyToMany(() => Order, (order) => order.products)
-    orders: Order[];
+    @ManyToOne(() => Category, (category) => category.products)
+    category: Category;
+
+    @ManyToOne(() => Brand, (brand) => brand.products)
+    brand: Brand;
+
+    @ManyToOne(() => Collection, (collection) => collection.products)
+    collection: Collection;
 }

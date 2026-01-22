@@ -5,6 +5,7 @@ export default setSeederFactory(GenericNameFAQ, (faker) => {
     const faq = new GenericNameFAQ();
     faq.question = faker.lorem.sentence() + '?';
     faq.answer = faker.lorem.paragraph();
-    faq.contributorDetails = faker.person.fullName() + ', ' + faker.person.jobTitle();
+    faq.isActive = true;
+    faq.creatorName = 'System Seeder';
     return faq;
 });

@@ -1,33 +1,52 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, ManyToMany } from 'typeorm';
-import { GenericName } from './generic-name.entity';
-import { Collection } from './collection.entity';
+import {
+    Entity,
+    Column,
+    OneToMany,
+} from 'typeorm';
+import { Product } from './product.entity';
+import { CustomBaseEntity } from './default-entities/custom-base.entity';
 
+/**
+ * Brand - Product [Many to Many Relation]
+ */
 @Entity()
-export class Brand {
-    @PrimaryGeneratedColumn()
-    id: number;
-
+export class Brand extends CustomBaseEntity {
     @Column()
     name: string;
 
-    @Column()
-    dosageForm: string;
+    @Column({ unique: true })
+    slug: string;
 
-    @Column()
-    strength: string;
+    @Column({ nullable: true })
+    imagePath: string;
 
-    @Column('decimal')
-    price: number;
+    @Column({ nullable: true })
+    imageUrl: string;
 
-    @Column()
-    availability: string;
+    @Column({ default: true })
+    isActive: boolean;
 
     @Column({ default: false })
-    prescriptionRequired: boolean;
+    isFeatured: boolean;
 
-    @ManyToOne(() => GenericName, (genericName) => genericName.brands)
-    genericName: GenericName;
+    @Column({ nullable: true })
+    sequenceNo: number;
 
-    @ManyToMany(() => Collection, (collection) => collection.brands)
-    collections: Collection[];
+    @Column({ nullable: true })
+    createdBy: number;
+
+    @Column({ nullable: true })
+    updatedBy: number;
+
+    @Column({ nullable: true })
+    deletedBy: number;
+
+    @Column({ type: 'varchar', length: 250, nullable: true })
+    creatorName: string;
+
+    @Column({ type: 'varchar', length: 250, nullable: true })
+    updaterName: string;
+
+    @OneToMany(() => Product, (product) => product.brand)
+    products: Product[];
 }

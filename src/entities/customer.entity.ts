@@ -1,11 +1,9 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { Order } from '../entities/order.entity';
+import { Entity, Column, OneToMany } from 'typeorm';
+import { Order } from './order.entity';
+import { CustomBaseEntity } from './default-entities/custom-base.entity';
 
 @Entity()
-export class Customer {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class Customer extends CustomBaseEntity {
   @Column()
   name: string;
 
