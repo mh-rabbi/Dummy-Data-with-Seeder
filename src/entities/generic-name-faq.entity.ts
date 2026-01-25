@@ -1,37 +1,44 @@
 import {
-    Column,
-    Entity,
-    Index,
+  Column,
+  Entity,
+  Index,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
+import { GenericName } from './generic-name.entity';
 import { CustomBaseEntity } from './default-entities/custom-base.entity';
 
 @Entity()
 export class GenericNameFAQ extends CustomBaseEntity {
-    @Index()
-    @Column()
-    genericNameId: number;
+  @ManyToOne(() => GenericName, (genericName) => genericName.faqs)
+  @JoinColumn({ name: 'genericNameId' })
+  genericName: GenericName;
 
-    @Column({ type: 'text' })
-    question: string;
+  @Index()
+  @Column()
+  genericNameId: number;
 
-    @Column({ type: 'text' })
-    answer: string;
+  @Column({ type: 'text' })
+  question: string;
 
-    @Column({ default: true })
-    isActive: boolean;
+  @Column({ type: 'text' })
+  answer: string;
 
-    @Column({ nullable: true })
-    createdBy: number;
+  @Column({ default: true })
+  isActive: boolean;
 
-    @Column({ nullable: true })
-    updatedBy: number;
+  @Column({ nullable: true })
+  createdBy: number;
 
-    @Column({ nullable: true })
-    deletedBy: number;
+  @Column({ nullable: true })
+  updatedBy: number;
 
-    @Column({ type: 'varchar', length: 250, nullable: true })
-    creatorName: string;
+  @Column({ nullable: true })
+  deletedBy: number;
 
-    @Column({ type: 'varchar', length: 250, nullable: true })
-    updaterName: string;
+  @Column({ type: 'varchar', length: 250, nullable: true })
+  creatorName: string;
+
+  @Column({ type: 'varchar', length: 250, nullable: true })
+  updaterName: string;
 }

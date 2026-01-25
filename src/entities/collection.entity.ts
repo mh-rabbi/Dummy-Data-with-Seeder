@@ -1,49 +1,53 @@
 import {
-    Entity,
-    Column,
-    OneToMany,
+  Entity,
+  Column,
+  OneToMany,
+  Index,
 } from 'typeorm';
-import { Product } from './product.entity';
 import { CustomBaseEntity } from './default-entities/custom-base.entity';
+import { Product } from './product.entity';
 
 @Entity()
 export class Collection extends CustomBaseEntity {
-    @Column()
-    name: string;
+  @Column()
+  @Index()
+  name: string;
 
-    @Column({ unique: true })
-    slug: string;
+  @Column({ unique: true })
+  slug: string;
 
-    @Column({ nullable: true })
-    imagePath: string;
+  @Column({ nullable: true })
+  imagePath: string | null;
 
-    @Column({ nullable: true })
-    imageUrl: string;
+  @Column({ nullable: true })
+  imageUrl: string | null;
 
-    @Column({ nullable: true })
-    sequenceNo: number;
+  @Column({ nullable: true })
+  sequenceNo: number;
 
-    @Column({ default: true })
-    isActive: boolean;
+  @Column({ default: true })
+  @Index()
+  isActive: boolean;
 
-    @Column({ nullable: true })
-    type: string;
+  @Column({ nullable: true })
+  @Index()
+  type: string;
 
-    @Column({ nullable: true })
-    createdBy: number;
+  @Column({ nullable: true })
+  createdBy: number;
 
-    @Column({ nullable: true })
-    updatedBy: number;
+  @Column({ nullable: true })
+  updatedBy: number;
 
-    @Column({ nullable: true })
-    deletedBy: number;
+  @Column({ nullable: true })
+  deletedBy: number;
 
-    @Column({ type: 'varchar', length: 250, nullable: true })
-    creatorName: string;
+  @Column({ type: 'varchar', length: 250, nullable: true })
+  creatorName: string;
 
-    @Column({ type: 'varchar', length: 250, nullable: true })
-    updaterName: string;
+  @Column({ type: 'varchar', length: 250, nullable: true })
+  updaterName: string;
 
-    @OneToMany(() => Product, (product) => product.collection)
-    products: Product[];
+  @OneToMany(() => Product, (product) => product.collection)
+  products: Product[];
 }

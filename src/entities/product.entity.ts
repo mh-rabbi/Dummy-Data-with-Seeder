@@ -1,27 +1,141 @@
 import {
-    Entity,
-    Column,
-    ManyToOne,
+  Entity,
+  Column,
+  Index,
+  ManyToOne,
+  JoinColumn,
+  OneToMany,
 } from 'typeorm';
 import { Category } from './category.entity';
 import { Brand } from './brand.entity';
 import { Collection } from './collection.entity';
+import { ProductAttribute } from './product-attribute.entity';
+import { GenericName } from './generic-name.entity';
 import { CustomBaseEntity } from './default-entities/custom-base.entity';
 
 @Entity()
 export class Product extends CustomBaseEntity {
-    @Column()
-    name: string;
+  @Column()
+  @Index()
+  name: string;
 
-    @Column({ type: 'decimal', precision: 10, scale: 2 })
-    price: number;
+  @Column({ nullable: true })
+  @Index()
+  genericNameId: number;
 
-    @ManyToOne(() => Category, (category) => category.products)
-    category: Category;
+  @Column({ unique: true })
+  slug: string;
 
-    @ManyToOne(() => Brand, (brand) => brand.products)
-    brand: Brand;
+  @Column({ type: 'text', nullable: true })
+  description: string;
 
-    @ManyToOne(() => Collection, (collection) => collection.products)
-    collection: Collection;
+  @Index()
+  @Column({ nullable: true })
+  brandId: number;
+
+  @Index()
+  @Column({ nullable: true })
+  collectionId: number;
+
+  @Index()
+  @Column({ nullable: false })
+  categoryId: number;
+
+  @Column({ nullable: true })
+  imagePath: string;
+
+  @Column({ nullable: true })
+  imageUrl: string;
+
+  @Column({ nullable: true })
+  youtubeInfo: string;
+
+  @Column({ nullable: true })
+  reason: string;
+
+  @Column()
+  @Index()
+  status: string;
+
+  @Column({ default: false })
+  @Index()
+  isActive: boolean;
+
+  @Column({ nullable: true })
+  @Index()
+  type: string;
+
+  @Column({ default: false })
+  @Index()
+  isTagged: boolean;
+
+  @Column({ default: false })
+  @Index()
+  isPublished: boolean;
+
+  @Column({ default: false })
+  @Index()
+  isFrozen: boolean;
+
+  @Column({ default: false })
+  @Index()
+  isFragile: boolean;
+
+  @Column({ default: false })
+  @Index()
+  isLiquid: boolean;
+
+  @Column({ default: false })
+  @Index()
+  isHygenic: boolean;
+
+  @Column({ nullable: true })
+  @Index()
+  createdBy: number;
+
+  @Column({ nullable: true })
+  @Index()
+  creatorType: string;
+
+  @Column({ nullable: true })
+  updatedBy: number;
+
+  @Column({ nullable: true })
+  updatorType: string;
+
+  @Column({ type: 'varchar', length: 250, nullable: true })
+  creatorName: string;
+
+  @Column({ type: 'varchar', length: 250, nullable: true })
+  updaterName: string;
+
+  @Column({ nullable: true })
+  deletedBy: number;
+
+  @ManyToOne(() => GenericName, { nullable: true })
+  @JoinColumn({ name: 'genericNameId' })
+  genericName: GenericName;
+
+  @ManyToOne(() => Category, (category) => category.products, {
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'categoryId' })
+  category: Category;
+
+  @ManyToOne(() => Brand, (brand) => brand.products, {
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'brandId' })
+  brand: Brand;
+
+  @ManyToOne(() => Collection, (collection) => collection.products, {
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'collectionId' })
+  collection: Collection;
+
+  @OneToMany(() => ProductAttribute, (attr) => attr.product, {
+    cascade: true,
+  })
+  productAttributes: ProductAttribute[];
 }
