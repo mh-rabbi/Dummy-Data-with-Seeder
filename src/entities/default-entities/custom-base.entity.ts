@@ -1,20 +1,22 @@
 import {
-    PrimaryGeneratedColumn,
-    CreateDateColumn,
-    UpdateDateColumn,
-    DeleteDateColumn,
+  BaseEntity,
+  CreateDateColumn,
+  DeleteDateColumn,
+  Index,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
 
-export abstract class CustomBaseEntity {
-    @PrimaryGeneratedColumn()
-    id: number;
+export class CustomBaseEntity extends BaseEntity {
+  @PrimaryGeneratedColumn('increment')
+  id: number;
 
-    @CreateDateColumn()
-    createdAt: Date;
+  @CreateDateColumn({ nullable: true })
+  createdAt: Date;
 
-    @UpdateDateColumn()
-    updatedAt: Date;
+  @UpdateDateColumn({ nullable: true })
+  updatedAt: Date;
 
-    @DeleteDateColumn()
-    deletedAt: Date;
+  @DeleteDateColumn({ nullable: true })
+  deletedAt: Date;
 }

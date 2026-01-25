@@ -1,44 +1,44 @@
 import {
-    Column,
-    Entity,
-    Index,
+  Column,
+  Entity,
+  Index,
 } from 'typeorm';
 import { CustomBaseEntity } from './default-entities/custom-base.entity';
 
 @Entity()
 export class GenericNameSafetyAdvice extends CustomBaseEntity {
-    @Index()
-    @Column()
-    genericNameId: number;
+  @Index()
+  @Column()
+  genericNameId: number;
 
-    @Index()
-    @Column()
-    safetyAdviceId: number;
+  @Index()
+  @Column()
+  safetyAdviceId: number;
 
-    @Column({ type: 'text', nullable: true })
-    description: string;
+  @Column({ type: 'text', nullable: true })
+  description: string;
 
-    @Column({ nullable: true })
-    imagePath: string;
+  @Column({ nullable: true })
+  imagePath: string | null;
 
-    @Column({ nullable: true })
-    imageUrl: string;
+  @Column({ nullable: true })
+  imageUrl: string | null;
 
-    @Column({ default: true })
-    isActive: boolean;
+  @Column({ default: true })
+  isActive: boolean;
 
-    @Column({ nullable: true })
-    createdBy: number;
+  @Column({ nullable: true })
+  createdBy: number;
 
-    @Column({ nullable: true })
-    updatedBy: number;
+  @Column({ nullable: true })
+  updatedBy: number;
 
-    @Column({ nullable: true })
-    deletedBy: number;
+  @Column({ nullable: true })
+  deletedBy: number;
 
-    @Column({ type: 'varchar', length: 250, nullable: true })
-    creatorName: string;
+  @Column({ type: 'varchar', length: 250, nullable: true })
+  creatorName: string;
 
-    @Column({ type: 'varchar', length: 250, nullable: true })
-    updaterName: string;
+  @Column({ type: 'varchar', length: 250, nullable: true })
+  updaterName: string;
 }
