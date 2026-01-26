@@ -35,24 +35,20 @@ export class Shop extends CustomBaseEntity {
   @Column({ nullable: true })
   lon: string;
 
-  @Column({
-    type: 'geography', // PostGIS type, stores coordinates on Earth's surface
-    spatialFeatureType: 'Point', // Shape type → here, a single point (lon/lat)
-    srid: 4326, // Spatial Reference ID → WGS84 (standard GPS coordinates)
-  })
-  location: { type: 'Point'; coordinates: [number, number] };
+  @Column({ nullable: true })
+  location: string;
 
   @Column({ nullable: true })
-  bannerPath: string | null;
+  bannerPath: string ;
 
   @Column({ nullable: true })
-  bannerUrl: string | null;
+  bannerUrl: string ;
 
   @Column({ nullable: true })
-  logoPath: string | null;
+  logoPath: string ;
 
   @Column({ nullable: true })
-  logoUrl: string | null;
+  logoUrl: string ;
 
   @Column({ nullable: true })
   @Index()
@@ -96,6 +92,5 @@ export class Shop extends CustomBaseEntity {
 
   @Index()
   @Column({ type: 'varchar', nullable: true })
-  @Index()
   shopType: string;
 }

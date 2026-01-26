@@ -21,13 +21,13 @@ export class ShopProductSKU extends CustomBaseEntity {
   sku: string;
 
   @Column({ type: 'text', nullable: true })
-  description: string | null;
+  description: string;
 
   @Column({ type: 'text', nullable: true })
-  imagePath: string | null;
+  imagePath: string ;
 
   @Column({ type: 'text', nullable: true })
-  imageUrl: string | null;
+  imageUrl: string;
 
   @Column({ default: 0 })
   quantity: number;

@@ -45,10 +45,10 @@ export class Product extends CustomBaseEntity {
   categoryId: number;
 
   @Column({ nullable: true })
-  imagePath: string | null;
+  imagePath: string;
 
   @Column({ nullable: true })
-  imageUrl: string | null;
+  imageUrl: string;
 
   @Column({ nullable: true })
   youtubeInfo: string;
@@ -66,7 +66,7 @@ export class Product extends CustomBaseEntity {
 
   @Column({ nullable: true })
   @Index()
-  type: string | null; // Defines the type of Product such as singleselect or multiselect
+  type: string ; // Defines the type of Product such as singleselect or multiselect
 
   @Column({ default: false })
   @Index()

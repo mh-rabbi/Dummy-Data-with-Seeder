@@ -19,10 +19,10 @@ export class GenericNameSafetyAdvice extends CustomBaseEntity {
   description: string;
 
   @Column({ nullable: true })
-  imagePath: string | null;
+  imagePath: string ;
 
   @Column({ nullable: true })
-  imageUrl: string | null;
+  imageUrl: string;
 
   @Column({ default: true })
   isActive: boolean;

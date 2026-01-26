@@ -35,12 +35,12 @@ export class Category extends CustomBaseEntity {
         nullable: true,
     })
     @JoinColumn({ name: 'parentId' })
-    parent?: Category | null;
+    parent?: Category;
 
     @OneToMany(() => Category, (category) => category.parent, {
         nullable: true,
     })
-    children?: Category[] | null;
+    children?: Category[];
 
     @Column({ nullable: true })
     sequenceNo: number;

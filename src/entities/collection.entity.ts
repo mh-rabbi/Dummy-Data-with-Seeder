@@ -16,10 +16,10 @@ export class Collection extends CustomBaseEntity {
   slug: string;
 
   @Column({ nullable: true })
-  imagePath: string | null;
+  imagePath: string;
 
   @Column({ nullable: true })
-  imageUrl: string | null;
+  imageUrl: string;
 
   @Column({ nullable: true })
   sequenceNo: number;

@@ -1,3 +1,4 @@
+
 import { setSeederFactory } from 'typeorm-extension';
 import { GenericName } from '../../entities/generic-name.entity';
 
@@ -9,7 +10,11 @@ export default setSeederFactory(GenericName, (faker) => {
     gn.isPrescribed = faker.datatype.boolean();
     gn.isFrozen = faker.datatype.boolean();
     gn.isAntibiotic = faker.datatype.boolean();
-    gn.isActive = true;
-    gn.creatorName = 'System Seeder';
+    gn.isActive = faker.datatype.boolean();
+    gn.createdBy = faker.number.int({ min: 1, max: 100 });
+    gn.updatedBy = faker.number.int({ min: 1, max: 100 });
+    gn.deletedBy = faker.number.int({ min: 1, max: 100 });
+    gn.creatorName = faker.person.fullName();
+    gn.updaterName = faker.person.fullName();
     return gn;
 });
